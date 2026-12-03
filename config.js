@@ -10,7 +10,7 @@
      4. MÚSICA        → qué suena en cada mundo  ← AQUÍ CAMBIAS LA MÚSICA
      5. MODELOS 3D    → archivos .glb que quieras poner  ← AQUÍ AGREGAS MODELOS
      6. TEXTOS        → nombres de mundos, narración y diálogos
-     7. CINEMÁTICA    → el video del inicio  ← AQUÍ CAMBIAS O QUITAS EL VIDEO
+     7. CINEMÁTICAS   → videos al llegar a un mundo  ← AQUÍ CAMBIAS O QUITAS LOS VIDEOS
 
    Regla de oro: cambia un valor, guarda, recarga la página (F5).
    Si algo se rompe, abre la consola del navegador (F12) y lee el error:
@@ -236,23 +236,37 @@ window.CONFIG = {
   },
 
   /* ────────────────────────────────────────────────────────────────────────
-     7 · CINEMÁTICA  ← EL VIDEO DEL INICIO
+     7 · CINEMÁTICAS  ← LOS VIDEOS AL LLEGAR A UN MUNDO
      ────────────────────────────────────────────────────────────────────────
-     Un video a pantalla completa, como en un videojuego, antes de empezar el
-     Mundo 1. Cuando termina (o lo saltas) aparece el título y puedes caminar.
+     Videos a pantalla completa, como en un videojuego, que se ven al llegar
+     a un mundo (al pulsar "Entrar", al cruzar un portal o al elegir en un
+     diálogo). Cuando termina (o lo saltas) aparece el título y puedes caminar.
 
-       archivo      → ruta del video (.mp4). Pon tu video en la carpeta /video.
-                      '' = sin cinemática.
+     Una entrada por número de mundo. Para darle video a otro mundo, copia
+     una entrada y cambia el número. Pon tus videos en la carpeta /video.
+
+       archivo      → ruta del video (.mp4). '' = sin cinemática
        saltable     → true = se puede saltar (botón, clic, Esc, Espacio o Enter)
-       alReiniciar  → true = también se ve al volver al Mundo 1 desde el final
-                      ("Despertar" en el Mundo 8)
+       repetir      → true  = se ve CADA vez que llegas a ese mundo
+                      false = solo la primera vez (hasta recargar la página)
+                      (en el Mundo 1, "cada vez" incluye volver desde el final
+                      con "Despertar" en el Mundo 8)
        volumen      → 0 a 1 (se multiplica por el volumen general)
        textoSaltar  → el texto del botón                                    */
-  cinematica: {
-    archivo: 'video/cinematica-inicio.mp4',
-    saltable: true,
-    alReiniciar: true,
-    volumen: 1,
-    textoSaltar: 'Saltar ›',
+  cinematicas: {
+    1: {                                         // al empezar (y al despertar)
+      archivo: 'video/cinematica-inicio.mp4',
+      saltable: true,
+      repetir: true,
+      volumen: 1,
+      textoSaltar: 'Saltar ›',
+    },
+    2: {                                         // al llegar a la llanura
+      archivo: 'video/cinematica-mundo2.mp4',
+      saltable: true,
+      repetir: true,
+      volumen: 1,
+      textoSaltar: 'Saltar ›',
+    },
   },
 };

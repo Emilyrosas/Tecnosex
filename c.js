@@ -1278,9 +1278,8 @@
         TECNO.presentarMundo();
         setTimeout(() => { TECNO.transicionando = false; TECNO.bloqueado = false; }, 800);
       }, 300);
-      // al volver al Mundo 1 (el ciclo reinicia) se repite la cinemática
-      const cin = ajustesCinematica();
-      if (id === 1 && cin.alReiniciar) TECNO.cinematica(revelar); else revelar();
+      // si el mundo tiene cinemática (config.js → cinematicas), se ve antes de entrar
+      TECNO.cinematica(revelar, id);
     }, 1500);
   };
 
@@ -1612,17 +1611,28 @@
     ui.aviso._t = setTimeout(() => ui.aviso.classList.remove('visible'), 2600);
   };
 
-  /* CINEMÁTICA: un video a pantalla completa (se configura en config.js → cinematica).
-     Mientras se ve, no puedes caminar. Al terminar (o al saltarla) llama a alTerminar().
-     Si config.js no tiene la sección "cinematica", se usan estos valores por defecto. */
-  const ajustesCinematica = () => ({
-    archivo: 'video/cinematica-inicio.mp4', saltable: true, alReiniciar: true, volumen: 1, textoSaltar: 'Saltar ›',
-    ...(CONFIG.cinematica || {}),
-  });
+  /* CINEMÁTICAS: un video a pantalla completa al llegar a un mundo
+     (se configuran en config.js → cinematicas, una por número de mundo).
+     Mientras se ve, no puedes caminar. Al terminar (o al saltarla) llama a alTerminar(). */
+  const DEFECTO_CINEMATICA = { saltable: true, repetir: true, volumen: 1, textoSaltar: 'Saltar ›' };
+  const ajustesCinematica = id => {
+    let c = (CONFIG.cinematicas || {})[id];
+    // compatibilidad: la versión anterior tenía una sola "cinematica" (la del Mundo 1)
+    if (!c && id === 1) c = CONFIG.cinematica || (CONFIG.cinematicas ? null : { archivo: 'video/cinematica-inicio.mp4' });
+    if (!c) return { ...DEFECTO_CINEMATICA, archivo: '' };
+    const r = { ...DEFECTO_CINEMATICA, ...c };
+    if (c.repetir === undefined && c.alReiniciar !== undefined) r.repetir = c.alReiniciar;
+    return r;
+  };
+  const cinematicasVistas = new Set();   // para "repetir: false" (solo la primera vez)
+  let cinematicaActual = DEFECTO_CINEMATICA;
   TECNO.enCinematica = false;
-  TECNO.cinematica = alTerminar => {
-    const cin = ajustesCinematica();
-    if (!cin.archivo) { alTerminar(); return; }
+  // TECNO.cinematica(alTerminar, id) → reproduce la cinemática del mundo `id` (si tiene)
+  TECNO.cinematica = (alTerminar, id = TECNO.actual && TECNO.actual.id) => {
+    const cin = ajustesCinematica(id);
+    if (!cin.archivo || (cin.repetir === false && cinematicasVistas.has(id))) { alTerminar(); return; }
+    cinematicasVistas.add(id);
+    cinematicaActual = cin;
     const caja = ui.cinematica, video = ui.cinematicaVideo;
     let terminado = false;
     const terminar = () => {
@@ -1689,12 +1699,12 @@
         ui.inicio.classList.add('oculto');
         Sonido.iniciar();
         const empezar = () => { TECNO.bloqueado = false; TECNO.presentarMundo(); };
-        // en el Mundo 1 primero va la cinemática (play() dentro del clic → el navegador deja sonar el video)
-        if (TECNO.actual && TECNO.actual.id === 1) TECNO.cinematica(empezar); else empezar();
+        // si el mundo tiene cinemática, primero va el video (play() dentro del clic → el navegador deja sonar el video)
+        TECNO.cinematica(empezar);
       });
 
       // saltar la cinemática: botón o clic sobre el video
-      const saltar = e => { e.stopPropagation(); if (ajustesCinematica().saltable !== false) TECNO.saltarCinematica(); };
+      const saltar = e => { e.stopPropagation(); if (cinematicaActual.saltable !== false) TECNO.saltarCinematica(); };
       ui.saltarCinematica.addEventListener('click', saltar);
       ui.cinematica.addEventListener('click', saltar);
 
@@ -1734,7 +1744,7 @@
       window.addEventListener('keydown', e => {
         if (TECNO.inspectorAbierto) return;   // el inspector usa sus propias teclas
         if (TECNO.enCinematica) {        // durante la cinemática solo sirve saltarla
-          if ((e.code === 'Escape' || e.code === 'Space' || e.code === 'Enter') && ajustesCinematica().saltable !== false) { e.preventDefault(); TECNO.saltarCinematica(); }
+          if ((e.code === 'Escape' || e.code === 'Space' || e.code === 'Enter') && cinematicaActual.saltable !== false) { e.preventDefault(); TECNO.saltarCinematica(); }
           return;
         }
         if (e.target.tagName === 'INPUT' || !ui.inicio.classList.contains('oculto')) return;

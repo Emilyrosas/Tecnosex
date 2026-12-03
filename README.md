@@ -157,11 +157,14 @@ O desde el código de un mundo, dentro de `construir(H)`:
 H.modelo({ url: 'modelos/silla.glb', pos: [0, 0, -3], rot: [0, 180, 0], esc: 1 });
 ```
 
-### Cambiar o quitar la cinemática del inicio
-`config.js` → sección **7 · CINEMÁTICA**. El video está en `video/cinematica-inicio.mp4`.
-Para usar otro, ponlo en `video/` y cambia `archivo`. Con `archivo: ''` no hay cinemática.
-`saltable: false` obliga a verla completa; `alReiniciar: false` hace que solo se vea la
-primera vez (y no al volver al Mundo 1 desde el final).
+### Cambiar, quitar o agregar cinemáticas (videos al llegar a un mundo)
+`config.js` → sección **7 · CINEMÁTICAS**. Hay una entrada por mundo:
+- `1` → `video/cinematica-inicio.mp4`, al pulsar "Entrar" (y al volver desde el final).
+- `2` → `video/cinematica-mundo2.mp4`, al llegar a la llanura.
+
+Para cambiar un video, ponlo en `video/` y cambia su `archivo`. Con `archivo: ''` ese mundo no
+tiene cinemática. Para darle video a otro mundo, copia una entrada y cambia el número.
+`saltable: false` obliga a verla completa; `repetir: false` hace que solo se vea la primera vez.
 
 ### Cambiar textos, narración y diálogos
 `config.js` → sección **6 · TEXTOS**. Cada mundo tiene `nombre`, `subtitulo` y `narracion`.
@@ -291,10 +294,10 @@ colinas de la llanura). También mueve un poco la cabeza al caminar.
 **§6 · Diálogos e interfaz.** El cuadro de diálogo escribe letra por letra, avanza con
 clic/Espacio y muestra las opciones al final. También están la narración (subtítulos),
 las pistas, los avisos, el panel de ajustes, el teclado y el joystick táctil.
-Aquí vive también `TECNO.cinematica(alTerminar)`: muestra el video a pantalla completa,
-bloquea al jugador, apaga la música del mundo y, cuando el video termina o lo saltas, hace
-un fundido y llama a `alTerminar` (que muestra el título y te deja caminar). La llama el
-botón "Entrar" si el mundo es el 1, y `TECNO.irA` cuando el ciclo vuelve al 1.
+Aquí vive también `TECNO.cinematica(alTerminar, id)`: si el mundo `id` tiene video en
+`config.js → cinematicas`, lo muestra a pantalla completa, bloquea al jugador, apaga la música
+y, cuando el video termina o lo saltas, hace un fundido y llama a `alTerminar` (que muestra el
+título y te deja caminar). La llaman el botón "Entrar" y `TECNO.irA` al llegar a cualquier mundo.
 
 **§7 · Sonido.** Con Web Audio API. Si el mundo tiene archivo, lo reproduce en bucle con
 fundido cruzado. Si no, el **sintetizador** crea: cuatro osciladores (nota, quinta, octava,
